@@ -15,6 +15,7 @@ nonisolated final class Pipe<Element: Sendable>: Sendable, AsyncSequence {
     private let store = OSAllocatedUnfairLock(initialState: [UUID: Continuation]())
     
     deinit {
+        print(#function)
         finish()
     }
     

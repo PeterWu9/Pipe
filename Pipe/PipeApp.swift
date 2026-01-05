@@ -15,3 +15,20 @@ struct PipeApp: App {
         }
     }
 }
+
+
+struct ContentView: View {
+    @State private var presentModal = false
+    var body: some View {
+        Button("Present Modal") {
+            presentModal = true
+        }
+        .sheet(isPresented: $presentModal) {
+            StreamModal()
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}

@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  StreamModal.swift
 //  Pipe
 //
 //  Created by Peter Wu on 1/3/26.
@@ -29,10 +29,10 @@ struct StreamModal: View {
                 .padding(.bottom)
             
             Button("Start") {
-                streamingTask = Task {
+                streamingTask = Task { [weak pipe] in
                     for value in 0...Int.max {
                         try? await Task.sleep(for: .seconds(1))
-                        pipe.send(value)
+                        pipe?.send(value)
                     }
                 }
             }
@@ -46,9 +46,11 @@ struct StreamModal: View {
             
             Button("New Stream") {
                 id += 1
-                let task = Task { [id] in
-                    for await value in pipe {
-                        print("\(id): \(value)")
+                let task = Task { [id, weak pipe] in
+                    if let pipe {
+                        for await value in pipe {
+                            print("\(id): \(value)")
+                        }
                     }
                 }
                 tasks.append(.init(id: id, task: task))
