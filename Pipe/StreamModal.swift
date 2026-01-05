@@ -12,7 +12,7 @@ struct TaskWrapper: Sendable, Identifiable {
     let task: Task<Void, Never>
 }
 
-struct ContentView: View {
+struct StreamModal: View {
     let pipe = Pipe<Int>()
     @State private var tasks = [TaskWrapper]()
     @State private var id = 0
@@ -75,5 +75,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    StreamModal()
 }
