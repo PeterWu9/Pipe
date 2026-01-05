@@ -9,10 +9,14 @@ import Foundation
 import os
 
 
-struct Pipe<Element: Sendable>: Sendable, AsyncSequence {
+nonisolated final class Pipe<Element: Sendable>: Sendable, AsyncSequence {
     typealias AsyncIterator = AsyncStream<Element>.AsyncIterator
     typealias Continuation = AsyncStream<Element>.Continuation
     private let store = OSAllocatedUnfairLock(initialState: [UUID: Continuation]())
+    
+    deinit {
+        finish()
+    }
     
     // Broadcast values to all continuations
     func send(_ value: Element) {
@@ -41,11 +45,11 @@ struct Pipe<Element: Sendable>: Sendable, AsyncSequence {
             $0[id] = continuation
         }
         // Remove continuation when sequence is cancelled
-        continuation.onTermination = { termination in
+        continuation.onTermination = { [weak self] termination in
             print("Termination: \(termination)")
             switch termination {
             case .cancelled:
-                store.withLock {
+                self?.store.withLock {
                     $0[id] = nil
                 }
             case .finished:
