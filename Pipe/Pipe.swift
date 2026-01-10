@@ -8,8 +8,7 @@
 import Foundation
 import os
 
-
-nonisolated final class Pipe<Element: Sendable>: Sendable, AsyncSequence {
+nonisolated final class Pipe<Element: Sendable>: Sendable {
     typealias AsyncIterator = AsyncStream<Element>.AsyncIterator
     typealias Continuation = AsyncStream<Element>.Continuation
     private let store = OSAllocatedUnfairLock(initialState: [UUID: Continuation]())
@@ -38,7 +37,7 @@ nonisolated final class Pipe<Element: Sendable>: Sendable, AsyncSequence {
         }
     }
     
-    func makeAsyncIterator() -> AsyncIterator {
+    func makeStream() -> AsyncStream<Element> {
         let (stream, continuation) = AsyncStream<Element>.makeStream()
         let id = UUID()
         // Store continuation
@@ -63,6 +62,6 @@ nonisolated final class Pipe<Element: Sendable>: Sendable, AsyncSequence {
                 break
             }
         }
-        return stream.makeAsyncIterator()
+        return stream
     }
 }

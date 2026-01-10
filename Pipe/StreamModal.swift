@@ -16,38 +16,41 @@ struct StreamModal: View {
     @StateObject private var viewModel = ViewModel()
     
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-                .padding(.bottom)
-            
-            Button("Start") {
-                viewModel.startButtonTapped()
-            }
-            .disabled(viewModel.isStartButtonDisabled)
-            
-            Button("Finish") {
-                viewModel.finishButtonTapped()
-            }
-            
-            Button("New Stream") {
-                viewModel.newStreamButtonTapped()
-            }
-            .padding()
-            
-            ForEach(viewModel.tasks) { task in
-                VStack {
-                    Text("\(task.id)")
-                    Button("Cancel") {
-                        viewModel.cancelButtonTappedForTask(id: task.id)
-                    }
+        ScrollView {
+            VStack {
+                Image(systemName: "globe")
+                    .imageScale(.large)
+                    .foregroundStyle(.tint)
+                Text("Hello, world!")
+                    .padding(.bottom)
+                
+                Button("Start") {
+                    viewModel.startButtonTapped()
+                }
+                .disabled(viewModel.isStartButtonDisabled)
+                
+                Button("Finish") {
+                    viewModel.finishButtonTapped()
                 }
                 
+                Button("New Stream") {
+                    viewModel.newStreamButtonTapped()
+                }
+                .padding()
+                
+                ForEach(viewModel.tasks) { task in
+                    VStack {
+                        Text("\(task.id)")
+                        Button("Cancel") {
+                            viewModel.cancelButtonTappedForTask(id: task.id)
+                        }
+                    }
+                    
+                }
             }
+            .padding()
+            Spacer()
         }
-        .padding()
     }
 }
 
@@ -75,7 +78,8 @@ extension StreamModal {
             id += 1
             let task = Task { [id, weak pipe] in
                 if let pipe {
-                    for await value in pipe {
+                    let stream = pipe.makeStream()
+                    for await value in stream {
                         print("\(id): \(value)")
                     }
                 }
